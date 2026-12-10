@@ -61,7 +61,7 @@ public class Lab10
 
     public static double Ex8_1(int a)
     {
-        if (a == 1)
+        if (a <= 1)
         {
             return 1;
         }
@@ -108,7 +108,11 @@ public class Lab10
 
     public static int Ex12_1(int n)
     {
-        if (n == 1 || n == 2)
+        if (n == 0||n == 1)
+        {
+            return 0;
+        }
+        if (n == 2)
         {
             return 1;
         }
