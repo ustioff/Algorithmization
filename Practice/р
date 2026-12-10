@@ -1,0 +1,100 @@
+using System;
+using System.Linq;
+
+public class Program
+{
+    public static void Main()
+    {
+        long[] line1 = ReadNumbers();
+        int nSrc = (int)line1[0];
+        long[] c = line1.Skip(1).ToArray();
+
+        long[] line2 = ReadNumbers();
+        long[] unluckySrc = line2.Skip(1).OrderBy(x => x).ToArray();
+
+        long[] line3 = ReadNumbers();
+        int nDst = (int)line3[0];
+        long[] d = line3.Skip(1).ToArray();
+
+        long[] line4 = ReadNumbers();
+        long[] unluckyDst = line4.Skip(1).OrderBy(x => x).ToArray();
+
+        long[] e = ReadNumbers();
+
+        // 1. Переводим видимые значения E в реальные F и считаем общую сумму в минимальных единицах
+        long totalMinUnits = 0;
+        long multiplier = 1;
+
+        for (int i = nSrc - 1; i >= 0; i--)
+        {
+            long realF = e[i] - CountLessOrEqual(unluckySrc, e[i]);
+            totalMinUnits += realF * multiplier;
+            if (i > 0) multiplier *= c[i - 1];
+        }
+
+        // 2. Разбиваем сумму на реальные разряды T конечной системы
+        long[] t = new long[nDst];
+        long remaining = totalMinUnits;
+
+        for (int p = nDst - 1; p > 0; p--)
+        {
+            t[p] = remaining % d[p - 1];
+            remaining /= d[p - 1];
+        }
+        t[0] = remaining;
+
+        // 3. Переводим реальные значения T в видимые S с помощью бинарного поиска
+        long[] s = new long[nDst];
+        for (int p = 0; p < nDst; p++)
+        {
+            s[p] = ToVisible(t[p], unluckyDst);
+        }
+
+        Console.WriteLine(string.Join(" ", s));
+    }
+
+    // Возвращает количество элементов в отсортированном массиве, которые <= target
+    private static long CountLessOrEqual(long[] sortedArray, long target)
+    {
+        int left = 0, right = sortedArray.Length;
+        while (left < right)
+        {
+            int mid = left + (right - left) / 2;
+            if (sortedArray[mid] <= target)
+                left = mid + 1;
+            else
+                right = mid;
+        }
+        return left;
+    }
+
+    // Находит минимальное видимое число, соответствующее реальному значению real
+    private static long ToVisible(long real, long[] sortedUnlucky)
+    {
+        long left = real;
+        long right = real + sortedUnlucky.Length;
+
+        while (left < right)
+        {
+            long mid = left + (right - left) / 2;
+            if (mid - CountLessOrEqual(sortedUnlucky, mid) < real)
+                left = mid + 1;
+            else
+                right = mid;
+        }
+        return left;
+    }
+
+    private static long[] ReadNumbers()
+    {
+        string line;
+        do
+        {
+            line = Console.ReadLine();
+        } while (string.IsNullOrWhiteSpace(line));
+
+        return line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)
+                   .Select(long.Parse)
+                   .ToArray();
+    }
+}
